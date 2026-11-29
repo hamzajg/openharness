@@ -7,9 +7,10 @@ Status: accepted
 
 `skills/product/review_delivery.py` writes a `Repo: <path>` header into every
 `SPEC-AUDIT.md` / `DELIVERY-AUDIT.md` it generates. It used the raw resolved
-repository root, so on this machine the header read:
+repository root, so on a machine where the repo lives under the home
+directory the header read:
 
-    - Repo: `/home/kali/factory/openharness/sources/JavaMicroservicesDDD`
+    - Repo: `/home/<user>/work/<repo>`
 
 Those audit files are committed into the *target* repo and shipped in PRs.
 An absolute path under `/home/<user>/` leaks the host user's home directory

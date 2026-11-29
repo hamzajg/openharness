@@ -84,15 +84,15 @@ def test_ux_architecture_reports_maturity(tmp_path):
 
 
 def test_logo_design_infers_domain_and_plans_assets(tmp_path):
-    (tmp_path / "package.json").write_text(json.dumps({"name": "loomline-web"}))
+    (tmp_path / "package.json").write_text(json.dumps({"name": "sample-web"}))
     (tmp_path / "README.md").write_text(
-        "# LoomLine\n\nA manufacturing execution tool for the shop floor: work orders,"
+        "# Sample App\n\nA manufacturing execution tool for the shop floor: work orders,"
         " routing and textile production.\n"
     )
     (tmp_path / "specs" / "orders").mkdir(parents=True)
     brief = tmp_path / "docs" / "brand" / "logo.md"
     out = get("logo_design").invoke(repo_path=str(tmp_path), out="docs/brand/logo.md")
-    assert "Logo brief — Loomline" in out
+    assert "Logo brief — Sample" in out
     assert "manufacturing" in out
     assert "## Concept territories" in out
     assert "Maskable icon" in out

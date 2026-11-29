@@ -133,7 +133,7 @@ Manifest v1 (JSON, all paths relative to the bundle):
   "wave": 3,
   "run_id": "20261116T101500Z-6c55d0d",
   "created_at": "2026-11-16T10:15:00Z",
-  "repo": {"slug": "hamzajg/stream-weave-platform", "branch": "feat/x",
+  "repo": {"slug": "<owner>/<repo>", "branch": "feat/x",
            "head": "6c55d0d…", "base": "main"},
   "ci": {"pr": 22, "url": "…", "sha": "6c55d0d…", "conclusion": "success"},
   "verdict": "pass",                       // pass | fail | partial
