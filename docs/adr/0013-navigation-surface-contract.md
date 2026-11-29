@@ -87,9 +87,9 @@ legitimate, and the behaviour a surface must implement — live in
 
 ## Consequences
 
-- `spec_scaffold` emits the field; G3 names it. Fixtures and the six
-  LoomLine specs were backfilled (the five `done-legacy` specs keep their
-  gates and status; their record is now complete).
+- `spec_scaffold` emits the field; G3 names it. Existing specs must be
+  backfilled with the field (`done-legacy` specs keep their gates and
+  status; their record becomes complete).
 - `standard` and `domain-heavy` specs must write one clause of
   justification; the guide supplies the decision rules to cite.
 - The guide and the validator must stay aligned: adding a surface means

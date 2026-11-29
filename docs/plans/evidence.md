@@ -99,7 +99,7 @@ pass on it.
   "wave": 2,
   "run_id": "20261117T101500Z-1cd5ed6",
   "created_at": "2026-11-17T10:15:00Z",
-  "repo": {"slug": "hamzajg/CarFilters", "branch": "feat/photo-notes",
+  "repo": {"slug": "<owner>/<repo>", "branch": "feat/photo-notes",
            "head": "1cd5ed6…", "base": "main"},
   "ci": {"pr": 12, "url": "…", "sha": "1cd5ed6…", "conclusion": "success"},
   "verdict": "pass",

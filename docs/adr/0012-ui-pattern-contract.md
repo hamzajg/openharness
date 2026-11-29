@@ -64,12 +64,11 @@ Add one field to `## Experience` in SPEC.md:
 ## Consequences
 
 - Existing active loops whose G3 check targets `#Experience` become
-  `stale` until the field is backfilled. This was observed and repaired
-  in `sources/LoomLine/specs/stock-and-materials`.
-- The five done-legacy LoomLine specs were backfilled with a grounded
-  Experience section for the record, but no gate was retrofitted: they keep
-  their original gates and remain `done-legacy`. With no DOMAIN.md, the tier
-  rule does not apply to them.
+  `stale` until the field is backfilled in the target repo's spec.
+- Completed legacy specs may be backfilled with a grounded Experience
+  section for the record, but no gate is retrofitted: they keep their
+  original gates and status. With no DOMAIN.md, the tier rule does not
+  apply to them.
 - New fixtures and tests must include the field; `ship_loop` and
   `review_delivery` share `experience_status`, so one validator keeps
   both surfaces consistent.
