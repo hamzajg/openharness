@@ -140,15 +140,21 @@ def prune(*names, remote=False, repos_path=None) -> dict:
     return out
 
 
-def sync(*names, repos_path=None):
+def sync(*names, repos_path=None) -> dict[str, dict]:
     all_e = entries(repos_path)
     targets = list(names) if names else list(all_e.keys())
     src = Path.cwd()/"sources"
     src.mkdir(exist_ok=True)
     G = lambda *a: _sp.run(list(a), capture_output=True, text=True, check=True)
+    out = {}
     for n in targets:
         e = all_e.get(n)
-        if not e: print(f"!! {n}: not found in active registry (REPOS.md / {LOCAL_REGISTRY})"); continue
+        if not e:
+            out[n] = {
+                "ok": False,
+                "error": f"not found in active registry (REPOS.md / {LOCAL_REGISTRY})",
+            }
+            continue
         d = src/n
         try:
             if d.exists():
@@ -157,10 +163,14 @@ def sync(*names, repos_path=None):
                 if target_br and cur_br != target_br:
                     G("git", "-C", str(d), "checkout", target_br)
                 G("git","-C",str(d),"pull","--ff-only")
-                print(f"✓ {n}: pulled ({target_br or cur_br})")
+                out[n] = {"ok": True, "action": "pulled", "branch": target_br or cur_br}
             else:
                 a = ["git","clone"] + (["-b",e["branch"]] if e.get("branch") else []) + [e["url"],str(d)]
                 G(*a)
-                print(f"✓ {n}: cloned {e['url']} -> sources/{n}")
+                out[n] = {"ok": True, "action": "cloned", "branch": e.get("branch")}
         except _sp.CalledProcessError as ex:
-            print(f"!! {n}: {(ex.stderr or ex.stdout or str(ex)).strip()}")
+            out[n] = {
+                "ok": False,
+                "error": (ex.stderr or ex.stdout or str(ex)).strip(),
+            }
+    return out

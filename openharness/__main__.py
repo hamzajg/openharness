@@ -83,7 +83,20 @@ def main():
         print(json.dumps({"probe": E.probe(rt), "env_declared": parse(ep.read_text()) if ep.exists() else {}, "drift": E.drift(ep)}, indent=2, default=str))
         return
     if v == "pull":
-        from . import repos; repos.sync(*rest); return
+        from . import repos
+        results = repos.sync(*rest)
+        failed = False
+        for name, result in results.items():
+            if not result["ok"]:
+                print(f"!! {name}: {result['error']}", file=sys.stderr)
+                failed = True
+            elif result["action"] == "pulled":
+                print(f"✓ {name}: pulled ({result['branch']})")
+            else:
+                print(f"✓ {name}: cloned sources/{name}")
+        if failed:
+            sys.exit(1)
+        return
     if v == "status":
         from . import repos
         st = repos.status(*rest)

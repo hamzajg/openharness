@@ -1,6 +1,6 @@
-# ADR 0005 — Optional design-decision review
+# ADR 0005 — Advisory design review with a default ship-loop artifact gate
 
-Status: accepted · 2026-11-15 · decision D011
+Status: accepted · 2026-11-15 · amended to clarify G1 policy · decision D011
 
 ## Context
 
@@ -11,15 +11,16 @@ are design mistakes: a boundary drawn in the wrong place, an aggregate split
 across transactions, a framework leaking into the domain, a public contract
 with no versioning, a test suite with no seams.
 
-These are not binary preconditions, so a gate is the wrong tool. They are
-judgment calls that benefit from a structured challenge: alternatives,
-tradeoffs, domain fit, testability, reversibility, and the smallest reversible
-step. Making them blocking would give a reviewer veto power and turn the loop
-into ceremony.
+The review verdict is not a binary precondition: making approval a gate would
+give a reviewer veto power. The delivery loop still needs a durable record of
+inherited design choices before wave planning. A completed review artifact is
+therefore a default G1 precondition for scaffolded features, while the
+verdict remains advisory and a human may waive G1 for a trivial feature.
 
 ## Decision
 
-Add an **optional, advisory** decision review:
+Add an **advisory** decision review and require its completed artifact by
+default for features scaffolded for the delivery loop:
 
 1. **Deterministic brief** — `skills/product/challenge_decision.py`. It reads a
    decision from an ADR, a spec's `## Decisions`, or inline text, then reports:
@@ -40,18 +41,24 @@ Add an **optional, advisory** decision review:
    `<adr>-review.md`. It is a snapshot; the ADR/spec remains the source of
    truth.
 
-The review is never a gate: it cannot block a wave, a merge, or the loop. It
-writes only review documents, never product code.
+`spec_scaffold` writes blocking gate G1 with a `file:` check for a completed
+`DECISION-REVIEW.md` before planning. Missing or incomplete artifacts block
+planning unless a human waives G1. The review verdict itself never blocks a
+gate, wave, merge, or loop iteration; `REVISE`, `REVISIT`, and `SPLIT` are
+feedback to record in the spec or backlog. Outside the scaffolded delivery
+loop, the review remains optional. The review writes only review documents,
+never product code.
 
 ## Consequences
 
-- Complex, one-way-door decisions get a rigorous challenge while the cost of
-  change is still low, without adding a veto.
+- Scaffolded delivery features record inherited design choices and tradeoffs
+  before wave planning, while the advisory verdict prevents a reviewer veto.
 - The deterministic brief keeps the review grounded: missing record elements
   and code signals are surfaced before the agent opines.
 - The skill judges record completeness, not design quality; the agent judges
   design, and only with evidence. `unverified` is an honest score.
-- Backwards compatible: features that never run it are unaffected.
-- Cost: one skill, one command, one subagent role, and a review document when
-  used. The risk is ceremony — so the command says explicitly when *not* to run
-  it.
+- The default artifact gate adds ceremony; humans can waive it for genuinely
+  trivial features, and features outside the ship-loop can still use the
+  review optionally.
+- Cost: one skill, one command, one subagent role, and a review document for
+  each scaffolded ship-loop feature unless G1 is waived.

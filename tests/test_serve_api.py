@@ -27,10 +27,28 @@ def test_repos_prune_skips_missing_clone():
     assert rec["skipped"] == "not cloned"
 
 
-def test_repos_sync_unknown_name_is_a_noop():
+def test_repos_sync_reports_unknown_name():
     r = client.post("/api/repos/sync", json={"names": ["definitely-not-a-repo"]})
+    assert r.status_code == 207
+    body = r.json()
+    assert body["ok"] is False
+    assert body["results"]["definitely-not-a-repo"]["ok"] is False
+    assert "not found in active registry" in body["results"]["definitely-not-a-repo"]["error"]
+
+
+def test_repos_sync_returns_success_results(monkeypatch):
+    from openharness import repos
+
+    monkeypatch.setattr(
+        repos, "sync",
+        lambda *names: {"demo": {"ok": True, "action": "pulled", "branch": "main"}},
+    )
+    r = client.post("/api/repos/sync", json={"names": ["demo"]})
     assert r.status_code == 200
-    assert r.json() == {"ok": True}
+    assert r.json() == {
+        "ok": True,
+        "results": {"demo": {"ok": True, "action": "pulled", "branch": "main"}},
+    }
 
 
 def _write_loop(root, repo, feature, payload):

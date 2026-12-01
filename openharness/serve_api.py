@@ -196,8 +196,12 @@ def repos_status(names: str | None = Query(default=None)):
 def repos_sync(body: dict | None = None):
     from openharness import repos
     names = (body or {}).get("names") or []
-    repos.sync(*names)
-    return {"ok": True}
+    results = repos.sync(*names)
+    ok = all(result.get("ok") for result in results.values())
+    return JSONResponse(
+        status_code=200 if ok else 207,
+        content={"ok": ok, "results": results},
+    )
 
 
 @router.post("/repos/prune")
