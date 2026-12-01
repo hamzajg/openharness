@@ -151,6 +151,24 @@ def test_pull_cli_exits_nonzero_for_sync_failure(tmp_path, monkeypatch, capsys):
     assert "not found in active registry" in capsys.readouterr().err
 
 
+def test_pull_cli_reports_success(tmp_path, monkeypatch, capsys):
+    from openharness.__main__ import main
+
+    _write_repos_md(tmp_path, [])
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "openharness.repos.sync",
+        lambda *names, **kwargs: {
+            "demo": {"ok": True, "action": "pulled", "branch": "main"}
+        },
+    )
+    monkeypatch.setattr("sys.argv", ["oh", "pull", "demo"])
+
+    main()
+
+    assert capsys.readouterr().out == "✓ demo: pulled (main)\n"
+
+
 def test_status_reports_repo_state(tmp_path):
     up = _make_local_repo(tmp_path, "status-proj")
     work = tmp_path / "work"

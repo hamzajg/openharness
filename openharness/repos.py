@@ -1,4 +1,5 @@
 import re, subprocess as _sp
+import sys
 from pathlib import Path
 
 _ROW = re.compile(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$")
@@ -174,3 +175,21 @@ def sync(*names, repos_path=None) -> dict[str, dict]:
                 "error": (ex.stderr or ex.stdout or str(ex)).strip(),
             }
     return out
+
+
+def sync_cli(*names, repos_path=None) -> bool:
+    failed = False
+    for name, result in sync(*names, repos_path=repos_path).items():
+        ok = result["ok"]
+        if not ok:
+            message = f"!! {name}: {result['error']}"
+            stream = sys.stderr
+        elif result["action"] == "pulled":
+            message = f"✓ {name}: pulled ({result['branch']})"
+            stream = None
+        else:
+            message = f"✓ {name}: cloned sources/{name}"
+            stream = None
+        print(message, file=stream)
+        failed |= not ok
+    return failed
