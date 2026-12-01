@@ -36,8 +36,9 @@ The web UI calls the same runtime verbs the CLI uses and reads the same files. I
 Rule: The harness never launches agents, never schedules tasks, never runs a DAG.
 Because: The agent host (claude / opencode) already provides scheduling, permissions, parallelism, and human-in-the-loop. Adding a second orchestration layer duplicates work and breaks the single source of truth.
 
-### D002 — Skills are Python; specs and context are Markdown
-Rule: Executable logic lives in `.py`; everything the agent/human reads lives in `.md`.
+### D002 — Skills are Python; narrative specs and context are Markdown
+Rule: Executable logic lives in `.py`; narrative specs and context use `.md`.
+`EXAMPLES.feature` is the Gherkin specification-by-example exception.
 Because: Markdown is native to agent CLIs (CLAUDE.md, AGENTS.md, slash commands) — no extra parsing layer. Python gives type hints for skill contracts and is universally available.
 
 ### D003 — Complexity budget
@@ -45,7 +46,7 @@ Rule: Python runtime core ≤ 300 LOC total (`__main__.py`, `skill.py`, `registr
 Because: LOC is a crude but effective discipline for KISS. Without it, codebases balloon and contributors build castles instead of tools.
 
 ### D004 — Specs in Markdown with YAML frontmatter
-Rule: Every spec file (SELF/, command files, ENV.md) is `.md` with optional `---\n...\n---\n` YAML frontmatter. No YAML/TOML spec files anywhere.
+Rule: Narrative spec files (SELF/, command files, ENV.md) are `.md` with optional `---\n...\n---\n` YAML frontmatter. `EXAMPLES.feature` is the Gherkin specification-by-example exception; no YAML/TOML spec files are used.
 Because: Matches CLAUDE.md / AGENTS.md / slash-command ecosystem conventions. Agent CLIs render Markdown natively. Frontmatter parser is ~15 LOC, no PyYAML.
 
 ### D005 — The web UI never re-implements harness logic
@@ -97,21 +98,24 @@ inventing rules or silently skipping sign-off. The agent resolves only
 agent-owned gates; human-owned gates are handed back via `block`, preserving
 the human-in-the-loop boundary in D001/D009.
 
-### D011 — Design decisions get an optional challenge, not a gate
-Rule: A design/architecture decision may be reviewed with `/challenge-decision`
-(`skills/product/challenge_decision.py` + the `decision-challenger` subagent).
-The deterministic skill assembles a brief — record completeness, heuristic code
-signals, design moves, and lens questions for DDD, architecture, testability,
-and craftsmanship — and the agent supplies the judgment, alternatives,
-tradeoff matrix, scores, and verdict (`ACCEPT`/`REVISE`/`REVISIT`/`SPLIT`).
-The review is advisory: it never blocks a gate, wave, merge, or loop
-iteration, and it writes only a review document under `specs/` or `docs/adr/`.
-Because: Complex domains need their design challenged before the cost of
-change is high, but making every design opinion a blocking gate turns the loop
-into ceremony and gives a reviewer veto power over the product. Separating a
-deterministic brief from an evidence-based agent review keeps the challenge
-rigorous and cheap while preserving D001/D009: the agent chooses to run it,
-and the harness never schedules it.
+### D011 — Design reviews are advisory; ship-loop artifacts are required by default
+Rule: The `/challenge-decision` verdict
+(`ACCEPT`/`REVISE`/`REVISIT`/`SPLIT`) is advisory and never blocks a gate,
+wave, merge, or loop iteration. For a feature scaffolded for the ship loop,
+blocking gate G1 requires a completed `DECISION-REVIEW.md` before planning by
+default; a human may waive G1 for a trivial feature. Outside the ship loop,
+the review remains optional. The deterministic skill assembles a brief —
+record completeness, heuristic code signals, design moves, and lens
+questions for DDD, architecture, testability, and craftsmanship — and the
+agent supplies the judgment, alternatives, tradeoff matrix, scores, and
+verdict. The review writes only under `specs/` or `docs/adr/`.
+Because: Recording inherited design choices before wave planning makes
+alternatives and tradeoffs inspectable. Requiring the artifact is a workflow
+precondition, not approval of its verdict: `REVISE` creates backlog or wave
+work but never grants a reviewer veto. The waiver bounds ceremony for trivial
+features. Separating a deterministic brief from an evidence-based agent
+review keeps the challenge rigorous while preserving D001/D009: the harness
+never schedules agents.
 
 ### D012 — Complexity budget splits into core and platform buckets
 Rule: D003's single 300-LOC core budget is superseded by two buckets.

@@ -1,8 +1,8 @@
 # ADR 0007 — Evidence bundles and the walkthrough page
 
-Status: accepted · 2026-11-16 · phase 1 implemented 2026-11-17 ·
-phase 2a implemented 2026-11-17 · amended 2026-11-17 (tracked root) ·
-relates to D009 (delivery loop), D013 (delivery audit)
+Status: accepted · 2026-11-16 · implementation status tracked in
+[`docs/plans/evidence.md`](../plans/evidence.md) · amended 2026-11-17
+(tracked root) · relates to D009 (delivery loop), D013 (delivery audit)
 
 ## Context
 
@@ -72,7 +72,9 @@ the harness's job starts at the manifest.
 
 ## Decision
 
-Three layers, deliberately separable, shipped in that order.
+The initial implementation plan below is historical; the shipped two-track
+model and current status are recorded in
+[`docs/plans/evidence.md`](../plans/evidence.md).
 
 ### 1. The contract — two roots, scratch by default
 
@@ -325,13 +327,14 @@ free-text rules — this is additive, not a new tax on docs-only work.
    `manual` step when the bundle is empty; a redaction pass scrubs
    auth/cookie/password/API-key/token/private-key/JWT/JSON-secret shapes
    before hashing and records counts in `redactions`. Manifest schema is
-   `openharness.evidence/2`, with `/1` still accepted. Deferred to P2b:
-   Playwright fixture and the `attach --from=steps.json` fold-in.
-3. **P3 — loop wiring.** `evidence:` token in `ship_loop complete`, the
-   stale/contradiction blockers in `review_delivery`, UI-wave requirement.
-4. **P4 — sharing.** CI job zips `.openharness/evidence/<feature>/<run-id>` and
-   uploads it as an artifact; the PR comment links to it and `SUMMARY.md` is
-   appended to the PR body. Nothing is added to git.
+   `openharness.evidence/2`, with `/1` still accepted. Playwright fixtures
+   and fragment attachment shipped after phase 2a.
+3. **P3 — loop wiring.** Proof-bundle binding and review findings are
+   implemented; only proof bundles participate in loop enforcement.
+   Walkthrough media remains separate and is not required as gate evidence.
+4. **P4 — sharing.** Local zip/export and retention are implemented in Track
+   B4. CI artifact upload and PR-comment automation remain integration work;
+   they are not automatic harness behavior.
 
 Resolved: the fixture home is this repo as a template, generated per-project
 by `harness_evidence --action=fixture` into the target repo — never a runtime

@@ -307,7 +307,7 @@ commit-bound verdicts. This is what `ship_loop` and gates check.
   Manifest + schema, `verify` (hashes, secrets, commit binding, tracking
   split), generated page/`SUMMARY.md`, `step`/`attach` with redaction,
   `tdd_proof` ordering, `complete`/`finish` enforcement.
-- **A2 — loop binding** — in progress.
+- **A2 — loop binding** — ✅ shipped.
   `--bundle=<run-id>` on `complete`, `evidence:<run-id>` gate tokens,
   ancestor commit binding, `review_delivery` proof findings, LOOP.md
   bundle field.

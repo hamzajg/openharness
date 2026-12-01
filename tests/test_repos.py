@@ -2,6 +2,8 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from openharness.repos import entries, prune, registry_path, status, sync
 
 
@@ -87,7 +89,8 @@ def test_sync_clones_and_pulls(tmp_path, monkeypatch):
     cwd = Path.cwd()
     os.chdir(work)
     try:
-        sync("mini")
+        result = sync("mini")
+        assert result == {"mini": {"ok": True, "action": "cloned", "branch": "main"}}
         dest = work / "sources" / "mini"
         assert dest.exists()
         assert (dest / "README.md").read_text().startswith("# mini")
@@ -97,10 +100,73 @@ def test_sync_clones_and_pulls(tmp_path, monkeypatch):
         subprocess.run(["git", "-C", str(up), "add", "NEW.md"], check=True, capture_output=True)
         subprocess.run(["git", "-C", str(up), "-c", "user.email=t@t", "-c", "user.name=t",
                         "commit", "-m", "update"], check=True, capture_output=True)
-        sync("mini")
+        result = sync("mini")
+        assert result == {"mini": {"ok": True, "action": "pulled", "branch": "main"}}
         assert (dest / "NEW.md").exists()
     finally:
         os.chdir(cwd)
+
+
+def test_sync_reports_unknown_repositories(tmp_path):
+    work = tmp_path / "work"
+    work.mkdir()
+    _write_repos_md(work, [])
+    cwd = Path.cwd()
+    os.chdir(work)
+    try:
+        result = sync("missing")
+        assert result == {
+            "missing": {
+                "ok": False,
+                "error": "not found in active registry (REPOS.md / .openharness/REPOS.local.md)",
+            }
+        }
+    finally:
+        os.chdir(cwd)
+
+
+def test_sync_reports_git_failures(tmp_path):
+    work = tmp_path / "work"
+    work.mkdir()
+    _write_repos_md(work, [("broken", "file:///missing/repository", "main", "modernization")])
+    cwd = Path.cwd()
+    os.chdir(work)
+    try:
+        result = sync("broken")
+        assert result["broken"]["ok"] is False
+        assert result["broken"]["error"]
+    finally:
+        os.chdir(cwd)
+
+
+def test_pull_cli_exits_nonzero_for_sync_failure(tmp_path, monkeypatch, capsys):
+    from openharness.__main__ import main
+
+    _write_repos_md(tmp_path, [])
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("sys.argv", ["oh", "pull", "missing"])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 1
+    assert "not found in active registry" in capsys.readouterr().err
+
+
+def test_pull_cli_reports_success(tmp_path, monkeypatch, capsys):
+    from openharness.__main__ import main
+
+    _write_repos_md(tmp_path, [])
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "openharness.repos.sync",
+        lambda *names, **kwargs: {
+            "demo": {"ok": True, "action": "pulled", "branch": "main"}
+        },
+    )
+    monkeypatch.setattr("sys.argv", ["oh", "pull", "demo"])
+
+    main()
+
+    assert capsys.readouterr().out == "✓ demo: pulled (main)\n"
 
 
 def test_status_reports_repo_state(tmp_path):

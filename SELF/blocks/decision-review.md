@@ -86,7 +86,11 @@ brief; `--force` to overwrite an existing review.
 remains the source of truth.
 
 ## Invariants
-- Advisory only: never blocks a gate, wave, merge, or loop iteration.
+- The verdict is advisory and never blocks a gate, wave, merge, or loop
+  iteration. The completed review artifact is a default G1 precondition for
+  scaffolded ship-loop features; G1 can be waived by a human for a trivial
+  feature.
+- Outside the scaffolded ship loop, the review remains optional.
 - The skill judges **record completeness**, not design; the agent judges
   design, and only with evidence.
 - Heuristic signals are labelled and must be verified; absence of a signal is

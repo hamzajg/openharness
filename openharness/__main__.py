@@ -83,7 +83,7 @@ def main():
         print(json.dumps({"probe": E.probe(rt), "env_declared": parse(ep.read_text()) if ep.exists() else {}, "drift": E.drift(ep)}, indent=2, default=str))
         return
     if v == "pull":
-        from . import repos; repos.sync(*rest); return
+        from . import repos; failed = repos.sync_cli(*rest); sys.exit(1) if failed else None; return
     if v == "status":
         from . import repos
         st = repos.status(*rest)
