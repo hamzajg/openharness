@@ -59,10 +59,10 @@ See `SELF/blocks/<name>.md` for full block specs:
 | [env-probe](SELF/blocks/env-probe.md) | Environment probe + drift check vs ENV.md |
 | [repos](SELF/blocks/repos.md) | REPOS.md registry + clone/pull into `sources/` |
 | [serve](SELF/blocks/serve.md) | FastAPI observer API + SSE + SPA web UI |
-| [delivery-loop](SELF/blocks/delivery-loop.md) | `/ship-loop` oracle + subagents; `LOOP.md` state; `GATES.md` preconditions; D001/D009/D010 |
-| [delivery-audit](SELF/blocks/delivery-audit.md) | `/review-delivery` + `delivery-auditor`; deterministic evidence brief + independent verdict; spec and delivery checkpoints; D013 |
+| [delivery-loop](SELF/blocks/delivery-loop.md) | `/ship-loop` oracle + subagents; `LOOP.md` state; `GATES.md` preconditions; named integration style at G2; D001/D009/D010/D021 |
+| [delivery-audit](SELF/blocks/delivery-audit.md) | `/review-delivery` + `delivery-auditor`; deterministic evidence brief (traceability, claims, evidence, scope, advisory design signals) + independent verdict; spec and delivery checkpoints; D013/D021 |
 | [evidence](SELF/blocks/evidence.md) | Evidence bundles: manifest + hashes, `step`/`attach` capture, generated walkthrough page, `verify` checks; loop gate; ADR 0007 |
-| [decision-review](SELF/blocks/decision-review.md) | `/challenge-decision` + `decision-challenger`; deterministic brief + design lenses; verdict advisory (D011), artifact gate-required via scaffold G1 |
+| [decision-review](SELF/blocks/decision-review.md) | `/challenge-decision` + `decision-challenger`; deterministic brief, cross-type async/event moves and framing check for high-impact decisions, design lenses; verdict advisory (D011/D021), artifact gate-required via scaffold G1 |
 | [scenario-maturity](SELF/blocks/scenario-maturity.md) | `@m-<axis>` breadth staged one axis per wave in dedicated scenarios, tier floors, reasoned `N/A`; scaffold gate G4, advisory audit codes, wave-plan warnings, validation coverage (D020, ADR 0015) |
 
 ## Rules

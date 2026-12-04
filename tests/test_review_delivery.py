@@ -136,7 +136,10 @@ DOMAIN = textwrap.dedent("""\
 
     ## Integration style
 
-    - Synchronous calls; cart state strongly consistent
+    - Style: sync request/response
+    - Consistency: strong — cart state commits with the order record
+    - Delivery: n/a — synchronous call, no broker
+    - Why: checkout must fail fast when payment is rejected
 
     ## External translations
 
@@ -1067,6 +1070,42 @@ def test_unfinished_marker_in_changed_code_is_a_concern(tmp_path):
     _write(tmp_path, "src/cart/store.py", "def add(item):\n    # TODO: persist\n    return item\n")
     out = _audit(tmp_path, phase="delivery", changed="src/cart/store.py")
     assert "[unfinished-code] `src/cart/store.py:" in out
+
+
+def test_architecture_signals_are_advisory_concerns(tmp_path):
+    _delivery(tmp_path)
+    _write(tmp_path, "src/domain/order.py",
+           "import sqlalchemy\n\nclass Order:\n    pass\n")
+    _write(tmp_path, "src/cart/checkout.py", textwrap.dedent("""\
+        import requests
+
+        def checkout(session, cart):
+            with session.begin():
+                requests.post("https://payments/charge", json={})
+        """))
+    _write(tmp_path, "src/cart/events.py", textwrap.dedent("""\
+        @consumer("orders")
+        def handle(data):
+            apply(data)
+        """))
+    # A test file with the same shapes must not be flagged.
+    _write(tmp_path, "tests/test_checkout.py", textwrap.dedent("""\
+        import requests
+
+        def test_charge(session):
+            with session.begin():
+                requests.post("https://payments/charge", json={})
+        """))
+    out = _audit(
+        tmp_path, phase="delivery",
+        changed="src/domain/order.py src/cart/checkout.py "
+                "src/cart/events.py tests/test_checkout.py",
+    )
+    assert "[arch-domain-infra] `src/domain/order.py`" in out
+    assert "[arch-sync-in-transaction] `src/cart/checkout.py`" in out
+    assert "[arch-event-no-idempotency] `src/cart/events.py`" in out
+    assert out.count("[arch-sync-in-transaction]") == 1
+    assert "0 blockers" in out
 
 
 def test_scope_not_checked_when_git_is_unavailable(tmp_path):

@@ -93,6 +93,10 @@ If the spec dir or phase is missing, ask. Do not guess.
      UX or the outcome signal. Check that each axis arrives in its own wave and
      dedicated scenario; a reasoned N/A must name a genuinely inapplicable
      axis, not hide a missing case.
+   - Design signals (D021): re-verify `arch-domain-infra`,
+     `arch-sync-in-transaction` and `arch-event-no-idempotency` by opening
+     the cited file. They are heuristics — confirm the coupling or dismiss
+     with a reason; never turn one into a blocker without concrete evidence.
    - No unresolved `TBD`/`TODO`/`FIXME` in the contract.
    - When `GATES.md` cites `DECISION-REVIEW.md`, the file exists AND its
      verdict block is filled (`VERDICT: ACCEPT|REVISE|REVISIT|SPLIT`), not

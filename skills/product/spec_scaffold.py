@@ -135,10 +135,14 @@ _DOMAIN_MD = """# Domain model: {title}
 
 ## Integration style
 
-<!-- How this feature's context talks to the rest of the system. -->
+<!-- How this feature's context talks to the rest of the system. Name ONE
+     style; "none" needs a reason. Async/outbox also needs a delivery
+     guarantee and dedup key. -->
 
-- (domain events vs synchronous calls, and why)
-- (what must be strongly consistent vs may be eventual)
+- Style: (sync request/response | async events | outbox | batch | shared DB | none — reason)
+- Consistency: (strong | eventual — what must hold, and where)
+- Delivery: (async events/outbox only — at-least-once + dedup key)
+- Why: (the tradeoff; what synchronous coupling would cost)
 
 ## External translations
 
@@ -378,6 +382,21 @@ _TIER_RE = re.compile(
     r"(simple|standard|domain-heavy)\s*\.?\s*$",
     re.I | re.M,
 )
+_INTEGRATION_STYLE_RE = re.compile(r"^\s*-\s*Style:\s*(.+?)\s*$", re.M | re.I)
+_INTEGRATION_CONSISTENCY_RE = re.compile(r"^\s*-\s*Consistency:\s*(.+?)\s*$", re.M | re.I)
+_INTEGRATION_DELIVERY_RE = re.compile(r"^\s*-\s*Delivery:\s*(.+?)\s*$", re.M | re.I)
+_STYLE_NONE_RE = re.compile(r"^(?:none|n/?a)\s*[—–-]\s*(?!\()(\S.{7,})$", re.I)
+_STYLE_SYNC_RE = re.compile(r"^(?:sync(?:\s+request/response)?|request/response)\b", re.I)
+_STYLE_ASYNC_RE = re.compile(r"^(?:async(?:\s+events)?|events?)\b", re.I)
+_STYLE_OUTBOX_RE = re.compile(r"^outbox\b", re.I)
+_STYLE_BATCH_RE = re.compile(r"^batch\b", re.I)
+_STYLE_SHARED_RE = re.compile(r"^shared\s+(?:db|database)\b", re.I)
+_CONSISTENCY_RE = re.compile(r"^(?:strong|eventual)\b", re.I)
+_DELIVERY_RE = re.compile(
+    r"\b(?:at[- ]least[- ]once|at[- ]most[- ]once|exactly[- ]once|"
+    r"idempoten\w*|dedup\w*)\b",
+    re.I,
+)
 
 
 def domain_tier(text: str) -> str | None:
@@ -386,11 +405,57 @@ def domain_tier(text: str) -> str | None:
     return match.group(1).lower() if match else None
 
 
-def domain_status(text: str) -> tuple[bool, list[str]]:
-    """(filled, problems) for DOMAIN.md (D019).
+def _integration_problems(body: str) -> list[str]:
+    """The integration decision must be named, not described (D021).
 
-    Shallow by design: the tier must be one of the three declared values and
-    every `##` section must hold at least one non-placeholder line. Whether a
+    `Style` is a closed vocabulary so a reviewer can compare "sync" with
+    "async events" across features. `none` needs a reason; async/outbox
+    additionally states the delivery guarantee and dedup key, because those
+    are the failure semantics that choice creates.
+    """
+    style_m = _INTEGRATION_STYLE_RE.search(body)
+    if not style_m:
+        return [
+            "## Integration style — add `- Style: sync request/response | "
+            "async events | outbox | batch | shared DB | none — <reason>`"
+        ]
+    style = style_m.group(1).strip()
+    if _STYLE_NONE_RE.match(style):
+        return []
+    if style.lower().startswith(("none", "n/a")):
+        return ["## Integration style — Style: none needs a reason after —"]
+    known = (
+        _STYLE_SYNC_RE, _STYLE_ASYNC_RE, _STYLE_OUTBOX_RE,
+        _STYLE_BATCH_RE, _STYLE_SHARED_RE,
+    )
+    if not any(p.match(style) for p in known):
+        return [
+            "## Integration style — Style must name sync request/response, "
+            "async events, outbox, batch, or shared DB"
+        ]
+    problems = []
+    consistency = _INTEGRATION_CONSISTENCY_RE.search(body)
+    if not consistency or not _CONSISTENCY_RE.match(consistency.group(1).strip()):
+        problems.append(
+            "## Integration style — Consistency must say strong or eventual"
+        )
+    if _STYLE_ASYNC_RE.match(style) or _STYLE_OUTBOX_RE.match(style):
+        delivery = _INTEGRATION_DELIVERY_RE.search(body)
+        if not delivery or not _DELIVERY_RE.search(delivery.group(1)):
+            problems.append(
+                "## Integration style — Delivery must name the guarantee "
+                "(at-least-once) and the dedup key for async events"
+            )
+    return problems
+
+
+def domain_status(text: str) -> tuple[bool, list[str]]:
+    """(filled, problems) for DOMAIN.md (D019/D021).
+
+    The tier must be one of the three declared values and every `##` section
+    must hold at least one non-placeholder line. The integration section is
+    stricter: its `Style` must come from the closed vocabulary, with
+    `Consistency` (and `Delivery` when async) stated. Whether a
     `domain-heavy` tier got a *real* model is semantic — the spec audit and
     wave reviewer judge that, not this check.
     """
@@ -403,6 +468,9 @@ def domain_status(text: str) -> tuple[bool, list[str]]:
             problems.append(f"## {section}")
         elif not _has_content_line(body):
             problems.append(f"## {section} (still template placeholders)")
+    integration = _section_body(text, "Integration style")
+    if integration.strip():
+        problems += _integration_problems(integration)
     return not problems, problems
 
 

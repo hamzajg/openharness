@@ -1289,7 +1289,7 @@ def ship_loop(
                                 "ERROR: DOMAIN.md has no filled domain model — "
                                 + ", ".join(problems[:4])
                                 + ". Fill the tier and every section before "
-                                "marking this gate met (D019)"
+                                "marking this gate met (D019/D021)"
                             )
                     if path.name == "EXAMPLES.feature":
                         problems = _maturity_problems(path)
