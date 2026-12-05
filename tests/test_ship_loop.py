@@ -119,7 +119,10 @@ FILLED_DOMAIN = """\
 
 ## Integration style
 
-- Synchronous calls to Orders context; cart state strongly consistent
+- Style: sync request/response
+- Consistency: strong — cart state commits with the order record
+- Delivery: n/a — synchronous call, no broker
+- Why: checkout must fail fast when payment is rejected
 
 ## External translations
 

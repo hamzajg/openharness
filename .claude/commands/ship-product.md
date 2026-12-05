@@ -134,7 +134,9 @@ tier (`simple | standard | domain-heavy`), the ubiquitous-language glossary
 (one agreed term per concept, seeded from `discover_product`'s domain
 vocabulary), the bounded contexts that own each concept with translation
 points, aggregates and their invariants, the transaction boundary,
-integration style, and external translations. `simple` still names its
+a named integration style (D021: `Style:` from the closed vocabulary,
+`Consistency:` strong/eventual, and `Delivery:` for async/outbox), and
+external translations. `simple` still names its
 owning context and states "no new domain concepts" explicitly. Gates
 `G2 — Domain model captured` and `G3 — Experience contract filled` block
 wave planning until both are filled; a bare `N/A` is rejected. `G4 — Scenario

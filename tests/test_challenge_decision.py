@@ -385,6 +385,25 @@ def test_architecture_decision_gets_boundary_move(tmp_path):
     assert "Can this be a module inside the current deployable" in out
 
 
+def test_high_impact_decision_gets_async_moves_and_framing(tmp_path):
+    out = _run(tmp_path, decision=(
+        "Add an orders table with a REST endpoint and a nightly batch job. "
+        "Evidence: docs/adr/0009.md. Reversible."
+    ))
+    assert "temporal coupling" in out
+    assert "## Framing check" in out
+    assert "idempotency key" in out
+
+
+def test_security_decision_skips_async_framing(tmp_path):
+    out = _run(tmp_path, decision=(
+        "Rotate the signing key every 24 hours, keep the threat model current, "
+        "and require a second approver for privilege changes. "
+        "Evidence: docs/adr/0009.md."
+    ))
+    assert "## Framing check" not in out
+
+
 def test_repo_root_is_inferred_from_adr_location(tmp_path):
     """An ADR inside a sources/<repo> checkout resolves code paths against
     that checkout even when repo_path points at the harness root."""

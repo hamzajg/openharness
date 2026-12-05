@@ -342,3 +342,38 @@ Putting the axes in the spec artifact — with the same shallow gate pattern as
 D017/D019 — forces the expensive questions while they are still cheap to
 change, and leaves a reviewable trace from value contract to executable
 example (ADR 0015).
+
+### D021 — Integration style is a named contract, not prose
+
+Rule: `DOMAIN.md`'s `## Integration style` states `- Style:` from a closed
+vocabulary — `sync request/response`, `async events`, `outbox`, `batch`,
+`shared DB`, or `none — <reason>`. `none` (alias `n/a`) needs a reason.
+Every other style states `- Consistency: strong|eventual — <what must hold,
+and where>`; `async events` and `outbox` also state `- Delivery:` naming the
+guarantee and dedup (`at-least-once`, `at-most-once`, `exactly-once`,
+`dedup`, `idempotent`). `Why:` stays recommended in the template but is not
+gated; the rationale lives in the decision review or ADR. `domain_status`
+enforces this, so `G2` refuses `met` and turns `stale` when the section only
+describes integration in prose.
+
+`challenge_decision` asks the async/event question of every high-impact
+decision type (`architecture`, `data`, `persistence`, `api`), not only of
+decisions that already mention events: three moves (temporal coupling, the
+async alternative and the consistency it trades, idempotency on retry) plus a
+`## Framing check` asking whether the decision is a consistency boundary or a
+table with a CRUD API. These stay advisory and never gate (D011).
+
+`review_delivery` adds advisory, never blocking, design signals on changed
+product code: `arch-domain-infra` (domain imports a framework/ORM/HTTP
+client), `arch-sync-in-transaction` (a synchronous remote call beside a
+transaction), and `arch-event-no-idempotency` (an event consumer with no
+dedup marker). The delivery auditor re-verifies each; the brief labels them
+heuristics.
+
+Because: sync-versus-async is the highest-leverage coupling decision a
+feature makes, yet "we'll use events" in prose is unreviewable and defaults to
+CRUD-over-sync because that is what code generation emits. Naming the style,
+the consistency guarantee and the delivery semantics turns a vibe into a
+check, and puts the event-driven alternative in front of decisions that never
+mention events. KISS still wins when sync is right — the contract records
+that choice instead of hiding it (ADR 0016).

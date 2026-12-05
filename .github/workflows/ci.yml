@@ -25,9 +25,11 @@ jobs:
       - name: Install
         # The harness tests only need the stdlib plus fastapi for the serve
         # API tests; skip the heavy RAG dependencies (chromadb /
-        # sentence-transformers).
+        # sentence-transformers). Cap opentelemetry-api: fastapi 0.165's
+        # telemetry still calls the pre-1.46 get_logger signature, so an
+        # unconstrained install breaks every TestClient request upstream.
         run: |
-          pip install pytest fastapi httpx
+          pip install pytest fastapi httpx "opentelemetry-api<1.46"
           pip install -e . --no-deps
 
       - name: Test

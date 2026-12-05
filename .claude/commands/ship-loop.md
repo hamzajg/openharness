@@ -205,9 +205,13 @@ filled` (`Check: section:specs/<feature>/SPEC.md#Experience`).
 - `DOMAIN.md` must declare its tier (`simple | standard |
 domain-heavy`), a ubiquitous-language glossary, bounded contexts with
   translation points, aggregates/invariants, the transaction boundary,
-  integration style, and external translations. `simple` is honest
+  a named integration style, and external translations. `simple` is honest
   thinness — it still names the owning context and states "no new domain
-  concepts" explicitly.
+  concepts" explicitly. Integration style is not prose: `Style:` comes from
+  `sync request/response | async events | outbox | batch | shared DB |
+  none — <reason>`, `Consistency:` says `strong` or `eventual`, and
+  async/outbox also names `Delivery:` (guarantee + dedup). A prose-only
+  section keeps G2 un-met (D021).
 - `## Experience` in SPEC.md needs the primary journey, edge states, a
   concrete UX bar, accessibility notes, a UI pattern (`F-pattern`,
   `Z-pattern` or `single-column`) and a navigation surface (`full-page`,

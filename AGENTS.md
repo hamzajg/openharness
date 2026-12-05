@@ -74,7 +74,7 @@ Requires: Python ≥3.13. `sources/` is gitignored and reconstructable via
   `frontend-platform-reviewer`, `design-system-reviewer`, `ux-architect`),
   and identity/system generation (`logo-designer`, `theme-designer`).
 - `SELF/` — the harness's own specs/principles (`PRINCIPLES.md`, decision
-  log D001–D020, `blocks/`, `harness/`, `legacy_migration/`, `security/`).
+  log D001–D021, `blocks/`, `harness/`, `legacy_migration/`, `security/`).
 - `REPOS.md` — shipped, agnostic registry template. `/init` writes the concrete
   repo list to `.openharness/REPOS.local.md` (gitignored by default); that file
   is the active registry when present, otherwise the template is used (D007).
@@ -174,6 +174,16 @@ oh serve (observer) ◄── tails agent session JSONL logs (read-only)
   reports the first wave per covered axis. Tags prove staged breadth only;
   reviewers judge whether the scenario is real maturity and product value,
   not decorative complexity (ADR 0015).
+- **D021:** integration style is a named contract. `DOMAIN.md`'s
+  `## Integration style` states `Style:` from a closed vocabulary (`sync
+  request/response`, `async events`, `outbox`, `batch`, `shared DB`, or
+  `none — <reason>`), `Consistency: strong|eventual`, and — for async/outbox
+  — `Delivery:` naming the guarantee and dedup. `domain_status` enforces it,
+  so `G2` refuses/stales a prose-only section. `challenge_decision` asks
+  cross-type async/event moves of high-impact decisions (architecture, data,
+  persistence, api) and adds a framing check; `review_delivery` emits
+  advisory `arch-*` design signals on changed product code. All advisory
+  except the DOMAIN.md gate; no new runtime module or score (ADR 0016).
 
 ## Landmines
 
@@ -184,7 +194,7 @@ oh serve (observer) ◄── tails agent session JSONL logs (read-only)
   repos in `.openharness/REPOS.local.md`; leave the tracked `REPOS.md` agnostic.
 - `oh serve` observes session JSONL files the agent CLIs already write —
   don't add instrumentation hooks into agents.
-- Decision log D001–D020 in `SELF/PRINCIPLES.md` is normative — read it
+- Decision log D001–D021 in `SELF/PRINCIPLES.md` is normative — read it
   before structural changes.
 - `SELF/EVOLUTION.md` (`oh self evolution`) is the binding contract for
   changing the harness itself; `SELF/MANIFEST.md`'s "Rules" section points
@@ -233,7 +243,7 @@ oh serve (observer) ◄── tails agent session JSONL logs (read-only)
 - Verify before claiming: run `pytest` (with `--no-deps` install path) and
   report the real result.
 - Keep changes minimal and consistent with surrounding code. Respect the
-  D001–D020 decision log.
+  D001–D021 decision log.
 - Harness changes also follow `SELF/EVOLUTION.md`: block-spec sync, LOC
   budgets, tests, and the PR shape it defines.
 - For product work, prefer `/ship-loop` (autonomous) or `/ship-product`

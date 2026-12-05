@@ -12,7 +12,10 @@ independent audit: it reads `specs/<feature>/` and checks, deterministically,
 - evidence integrity: placeholder wave/gate evidence, missing `file:` gate
   artifacts, weak or empty validation rows, unresolved spec markers;
 - scope drift (delivery): changed files outside the spec's in-scope paths;
-- hallucination markers in changed product code.
+- hallucination markers in changed product code;
+- design signals (delivery, advisory): domain code importing infrastructure,
+  a synchronous remote call beside a transaction, and event consumers with
+  no idempotency marker (D021).
 
 It emits an audit brief with findings grouped by severity and a verdict block.
 It does **not** judge semantics or emit a verdict: the `delivery-auditor`
@@ -723,6 +726,71 @@ def _out_of_scope_exempt(path: str) -> bool:
         or _is_test_path(path)
     )
 
+# ---- design signals (D021) -----------------------------------------
+# Deliberately narrow: each pattern names a coupling that is cheap to check
+# and expensive to discover late. Findings are concerns, never blockers — the
+# auditor verifies before acting.
+
+_DESIGN_DOMAIN_PARTS = {
+    "domain", "core", "model", "models", "entities", "aggregates", "business",
+}
+_DESIGN_INFRA_RE = re.compile(
+    r"^\s*(?:from|import)\s+(fastapi|flask|django|sqlalchemy|pydantic|"
+    r"springframework|org\.springframework|javax\.persistence|jakarta\.persistence|"
+    r"typeorm|prisma|sequelize|express|requests|httpx)\b",
+    re.M,
+)
+_DESIGN_TX_RE = re.compile(
+    r"(@transaction\.atomic|with\s+[\w.]*session|\.begin\(\)|BEGIN\b|TransactionScope)"
+)
+_DESIGN_SYNC_CALL_RE = re.compile(
+    r"\b(?:requests\.(?:get|post|put|patch|delete)|"
+    r"httpx\.(?:get|post|put|patch|delete)|"
+    r"RestTemplate|WebClient|axios\.(?:get|post|put|patch|delete)|URLSession)"
+)
+_DESIGN_CONSUMER_RE = re.compile(
+    r"(?:@\w+\.(?:consumer|on_event|event_handler)|\.subscribe\(|consumer\(|"
+    r"consume\(|@KafkaListener|@RabbitListener|@EventListener)",
+    re.I,
+)
+_DESIGN_IDEMPOTENT_RE = re.compile(
+    r"\b(?:idempoten\w*|dedup\w*|processed_\w+|seen_\w+|event_id|"
+    r"unique\s+constraint)\b",
+    re.I,
+)
+
+
+def _architecture_signals(path: str, text: str) -> list[tuple[str, str]]:
+    """Advisory design smells in one changed file (D021).
+
+    Heuristics only: a hit means "look here", not "this is wrong". False
+    positives are cheap; a missed coupling is not.
+    """
+    rel = Path(path)
+    is_domain = bool(
+        {p.lower() for p in rel.parts[:-1]} & _DESIGN_DOMAIN_PARTS
+    ) or "domain" in rel.name.lower()
+    out: list[tuple[str, str]] = []
+    if is_domain and _DESIGN_INFRA_RE.search(text):
+        out.append((
+            "arch-domain-infra",
+            "domain code imports a framework/ORM/HTTP client — invert the "
+            "dependency or move the adapter outside the domain",
+        ))
+    if _DESIGN_TX_RE.search(text) and _DESIGN_SYNC_CALL_RE.search(text):
+        out.append((
+            "arch-sync-in-transaction",
+            "a synchronous remote call appears beside a transaction — split "
+            "it or call after commit",
+        ))
+    if _DESIGN_CONSUMER_RE.search(text) and not _DESIGN_IDEMPOTENT_RE.search(text):
+        out.append((
+            "arch-event-no-idempotency",
+            "an event consumer has no idempotency/dedup marker — duplicate "
+            "delivery can double-apply",
+        ))
+    return out
+
 
 # ------------------------------------------------------------------ audit
 
@@ -1282,13 +1350,21 @@ def _audit(root: Path, spec_dir: Path, phase: str, changed: str, base: str) -> t
             p = root / path
             if p.suffix.lower() not in _CODE_EXTS or not p.is_file():
                 continue
-            for i, line in enumerate(_read(p).splitlines(), 1):
+            text = _read(p)
+            for i, line in enumerate(text.splitlines(), 1):
                 if _unfinished_marker(line):
                     findings.append(Finding(
                         "concern", "unfinished-code", f"{path}:{i}",
                         f"shipped code contains an unfinished marker: {line.strip()[:100]}",
                     ))
                     break
+            if _is_test_path(path):
+                continue
+            for code, message in _architecture_signals(path, text):
+                findings.append(Finding(
+                    "concern", code, path,
+                    f"{message} (heuristic — verify before acting)",
+                ))
 
     # --- assemble ------------------------------------------------------
     findings = _trim(findings)

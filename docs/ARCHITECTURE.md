@@ -1,7 +1,7 @@
 # Architecture — openharness
 
 Current-state map. Descriptive, not aspirational; normative decisions live
-in `SELF/PRINCIPLES.md` (D001–D020). See `docs/adr/` for the baseline record.
+in `SELF/PRINCIPLES.md` (D001–D021). See `docs/adr/` for the baseline record.
 
 ## Dual role
 
@@ -32,7 +32,7 @@ OpenHarness is simultaneously:
 | Web UI | `web/` (Vite+TS) | observer dashboard — calls same verbs, no logic (D005) |
 | Skills | `skills/{harness,security,legacy_migration,product,frontend}/` | executable Python skills (`ship_loop`, `review_delivery`, `challenge_decision`, `ux_specs`, `react_stack_standards`, `css_stack_standards`, `ux_architecture`, `logo_design`, `theme_designer`, ...) |
 | Delivery loop | `skills/product/ship_loop.py` + `.opencode/commands/ship-loop.md` + `.opencode/agents/*` | deterministic oracle, per-feature `specs/<feature>/LOOP.md` + `LOOP.state.json` state, `GATES.md` preconditions, subagent roles |
-| Independent audit | `skills/product/review_delivery.py` + `.opencode/commands/review-delivery.md` + `delivery-auditor` | deterministic evidence brief + independent verdict; `SPEC-AUDIT.md` before planning, `DELIVERY-AUDIT.md` before `finish` (D013) |
+| Independent audit | `skills/product/review_delivery.py` + `.opencode/commands/review-delivery.md` + `delivery-auditor` | deterministic evidence brief (traceability, claims, evidence, scope, design signals) + independent verdict; `SPEC-AUDIT.md` before planning, `DELIVERY-AUDIT.md` before `finish` (D013/D021) |
 | Frontend review | `skills/frontend/*` + `ux-spec-reviewer`, `frontend-platform-reviewer`, `design-system-reviewer`, `ux-architect`, `logo-designer`, `theme-designer` | experience-contract, React/Vite/TS/Jest, Tailwind/Bootstrap/Material and UX-architecture audits; `logo_design` brief/assets and `theme_designer` palette+guide; advisory, read-only except docs/specs and the designers' public/theme outputs |
 | Evidence bundles | `evidence.py` + `skills/harness/evidence.py` | per-run manifest, hashes and generated walkthrough page in `.openharness/evidence/` (local scratch) or `evidence/` with `--tracked` (committable); `verify` binds the bundle to a commit, rejects tracked scratch bundles and secrets (ADR 0007) |
 | Self specs | `SELF/` | PRINCIPLES.md, decision log, domain blocks |
@@ -89,4 +89,7 @@ execution), D003/D012/D016 (LOC budgets: core ≤330, platform ≤1100, CI-enfor
 observation only), D007 (REPOS.md + sources/), D008 (no copying into target
 repos), D009 (agent-executed delivery loops, state in `specs/`), D010
 (declared gates guard phase transitions), D011 (optional advisory decision
-review), D013 (independent spec/delivery audit, enforced by `/ship-loop`).
+review), D013 (independent spec/delivery audit, enforced by `/ship-loop`),
+D015 (TDD evidence in the bundle), D017 (value contract), D018 (five quality
+dimensions), D019 (domain/experience spec contracts), D020 (scenario
+maturity), D021 (named integration style + advisory design signals).
