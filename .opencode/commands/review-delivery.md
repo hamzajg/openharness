@@ -56,7 +56,10 @@ Run these first and read the output:
      `maturity-tag-unknown`, `maturity-scenario-mixed`,
      `maturity-wave-crowded`, `maturity-axis-untagged` (advisory; G4 enforces
      the staged floor);
-   - scope drift and unfinished markers in changed code.
+   - scope drift and unfinished markers in changed code;
+   - design signals (advisory): `arch-domain-infra`,
+     `arch-sync-in-transaction`, `arch-event-no-idempotency` — heuristics to
+     confirm against the code, never blockers (D021).
 
    The brief is **not** a verdict. A clean brief means nothing mechanical was
    found. It does not mean the feature is correct. In particular, it does not

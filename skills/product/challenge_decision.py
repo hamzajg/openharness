@@ -634,12 +634,24 @@ _LENSES = [
 ]
 
 _TYPE_LENS_ADDITIONS = {
+    "architecture": ("Architecture & boundaries", "Which runtime coupling (sync call, shared DB, deploy) would a module boundary or event remove?"),
     "data": ("Domain fit (DDD)", "Which consistency guarantee is required, and which can be eventual?"),
     "api": ("Architecture & boundaries", "Who are the consumers, and what is the deprecation policy?"),
     "integration": ("Architecture & boundaries", "What is the failure isolation boundary and idempotency key?"),
     "security": ("Architecture & boundaries", "What is the blast radius if this control fails?"),
     "persistence": ("Domain fit (DDD)", "Does the repository boundary follow aggregate boundaries?"),
 }
+
+# Decisions that create a write path or a boundary tend to inherit the shape
+# they were framed in: a table becomes a CRUD API, a call becomes a dependency.
+# These moves are asked of every such decision, not only of decisions that
+# already use event vocabulary (D021).
+_HIGH_IMPACT_TYPES = {"architecture", "data", "persistence", "api"}
+_ASYNC_MOVES = [
+    "If this stays synchronous, what temporal coupling does it create — would an event, queue, or outbox remove it?",
+    "What would the async/event-driven alternative look like, and which consistency guarantee would it trade away?",
+    "If this writes or consumes, where is the idempotency key and what happens on duplicate delivery?",
+]
 
 
 def _brief(parts, label, types, checks, readiness, signals, style, paths, root, focus):
@@ -693,6 +705,9 @@ def _brief(parts, label, types, checks, readiness, signals, style, paths, root, 
         for m in _DESIGN_MOVES.get(t, []):
             if m not in moves:
                 moves.append(m)
+    high_impact = bool(_HIGH_IMPACT_TYPES & set(types))
+    if high_impact:
+        moves += _ASYNC_MOVES
     moves += [
         "Invert a dependency so the unstable thing depends on the stable thing.",
         "Make an implicit boundary or invariant explicit before adding mechanism.",
@@ -702,6 +717,18 @@ def _brief(parts, label, types, checks, readiness, signals, style, paths, root, 
     out += [f"- {m}" for m in dict.fromkeys(moves)]
     out.append("")
 
+    if high_impact:
+        out += [
+            "## Framing check",
+            "",
+            "The framing itself is part of the decision. Name what it makes inevitable:",
+            "",
+            "- New aggregate or write path: is it a consistency boundary, or a table with a CRUD API?",
+            "- Crossing a context: would an event remove the temporal coupling, and what becomes eventual?",
+            "- Retryable write: where is the idempotency key, and what happens on duplicate delivery?",
+            "",
+        ]
+
     out += ["## Challenge questions", ""]
     lenses = list(_LENSES)
     if focus:
@@ -709,9 +736,11 @@ def _brief(parts, label, types, checks, readiness, signals, style, paths, root, 
         lenses.sort(key=lambda lens: 0 if key in lens[0].lower() else 1)
     for i, (name, questions, good) in enumerate(lenses, 1):
         out.append(f"### {i}. {name}")
-        extra = next((q for t, (lens, q) in _TYPE_LENS_ADDITIONS.items()
-                      if lens == name and t in types), "")
-        for q in questions + ([extra] if extra else []):
+        extras = [
+            q for t, (lens_name, q) in _TYPE_LENS_ADDITIONS.items()
+            if lens_name == name and t in types and q not in questions
+        ]
+        for q in questions + list(dict.fromkeys(extras)):
             out.append(f"- {q}")
         out.append(f"**Good looks like:** {good}")
         out.append("")

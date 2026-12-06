@@ -231,6 +231,17 @@ def test_domain_gate_requires_filled_model(tmp_path):
     assert "Gate G2 met" in out
 
 
+def test_domain_gate_requires_nameable_integration_style(tmp_path):
+    spec_scaffold.invoke(repo_path=str(tmp_path), feature="Cart Checkout", output_dir="specs")
+    d = tmp_path / "specs" / "cart-checkout"
+    (d / "DOMAIN.md").write_text(FILLED_DOMAIN_MD.replace(
+        "- Style: sync request/response", "- Style: calls"
+    ))
+    out = _run(tmp_path, action="gate", gate="G2", status="met",
+               evidence="file:specs/cart-checkout/DOMAIN.md")
+    assert out.startswith("ERROR") and "Integration style" in out
+
+
 def test_experience_gate_requires_fields_or_reasoned_na(tmp_path):
     spec_scaffold.invoke(repo_path=str(tmp_path), feature="Cart Checkout", output_dir="specs")
     d = tmp_path / "specs" / "cart-checkout"
@@ -321,7 +332,10 @@ FILLED_DOMAIN_MD = """\
 
 ## Integration style
 
-- Synchronous calls; cart state strongly consistent
+- Style: sync request/response
+- Consistency: strong — cart state commits with the order record
+- Delivery: n/a — synchronous call, no broker
+- Why: checkout must fail fast when payment is rejected
 
 ## External translations
 

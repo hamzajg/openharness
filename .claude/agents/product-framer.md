@@ -123,8 +123,11 @@ Otherwise stop and report that you need a target repo.
    - Domain model: aggregates with their invariants, entities/value
      objects this feature adds, and the transaction boundary (does one
      transaction span aggregates?).
-   - Integration style: domain events vs synchronous calls, and what must
-     be strongly consistent vs eventual.
+   - Integration style (D021): one `Style:` from `sync request/response |
+     async events | outbox | batch | shared DB | none — <reason>`; a
+     `Consistency:` of `strong` or `eventual`; for async/outbox a
+     `Delivery:` naming the guarantee and dedup key. If sync is right, say
+     so — the point is the named choice, not the fashionable one.
    - External translations: external systems/models entering the context
      and how they are translated — or an explicit `none — <reason>`.
    - `simple` tier is honest thinness, not absence: still name the owning

@@ -52,6 +52,8 @@ brief; `--force` to overwrite an existing review.
 - **Reversibility** — stated or not; one-way doors get more scrutiny.
 - **Detected type** — architecture, data, api, persistence, integration,
   security, domain, ux, process — which selects extra questions and moves.
+  High-impact types (architecture, data, persistence, api) also get the
+  cross-type async moves below (D021).
 - **Evidence signals** — labelled heuristic: framework/IO in domain code,
   missing tests, getter/setter-heavy models, domain-event/invariant
   vocabulary, repo layout. Paths inferred from backticks are code paths only;
@@ -59,7 +61,13 @@ brief; `--force` to overwrite an existing review.
   non-domain path is reported as inspected-but-not-layering-checked, so the
   reviewer knows it was examined.
 - **Design moves** — neutral moves to test (invert a dependency, shrink the
-  decision, separate read/write shapes, introduce an ACL).
+  decision, separate read/write shapes, introduce an ACL). For high-impact
+  decisions: name the temporal coupling a sync call creates, sketch the
+  async/event alternative and the consistency it trades, and locate the
+  idempotency key.
+- **Framing check** — for high-impact types: is this a consistency boundary
+  or a table with a CRUD API, would an event remove the coupling, and what
+  happens on duplicate delivery? Advisory, never a gate (D021).
 - **Challenge questions** across eight lenses, each with "good looks like".
 - **Scorecard + verdict block** — filled by the agent, never by the skill.
 

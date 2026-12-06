@@ -57,6 +57,11 @@ Two halves:
   each axis arrived in its own small wave and dedicated scenario.
 - **Scope** — changed files outside the spec's in-scope paths, and
   `TODO`/`FIXME`/`placeholder` markers in changed product code.
+- **Design signals (D021)** — advisory `arch-domain-infra`,
+  `arch-sync-in-transaction` and `arch-event-no-idempotency` on changed
+  product files (tests and exempt paths skipped). They are labelled
+  heuristics; the auditor confirms each against the code and can dismiss it
+  with a reason.
 - **Verdict block** — filled by the auditor, never by the skill.
 
 ## Verdicts

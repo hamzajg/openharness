@@ -31,7 +31,9 @@ anything (D001, D009).
 - `specs/<feature>/DOMAIN.md` — the domain contract (D019): declared tier
   (`simple | standard | domain-heavy`), ubiquitous-language glossary,
   bounded contexts and translation points, aggregates/invariants,
-  transaction boundary, integration style, external translations.
+  transaction boundary, a named integration style (sync/events/outbox/
+  batch/shared DB/none, plus consistency and, when async, delivery and
+  dedup), and external translations.
 - `specs/<feature>/GATES.md` — preconditions for phase transitions (definitions
   only). Written by the agent (product-framer); `ship_loop` parses it.
 - `specs/<feature>/LOOP.md` — the execution record. **Only `ship_loop` writes it.**
@@ -95,8 +97,10 @@ Status lives in `LOOP.md`: `pending` · `met` · `waived` · `failed`.
   placeholders. A `file:` check for `SPEC.md` additionally requires a
   filled `## Value contract` (D017): all six fields substantive and a
   numeric target; template guidance or a vague target makes the gate
-  `stale`. A `file:` check for `DOMAIN.md` requires a declared tier and a
-  non-placeholder line in every section (D019); a `section:` check
+  `stale`. A `file:` check for `DOMAIN.md` requires a declared tier, a
+  non-placeholder line in every section, and a named integration style —
+  `Style:` from the closed vocabulary, `Consistency:` strong/eventual, and
+  `Delivery:` (guarantee + dedup) when async/outbox (D019/D021); a `section:` check
   requires the named `##` heading filled — `## Experience` accepts
   `N/A — <reason>` but rejects a bare `N/A`. A `file:` check for
   `EXAMPLES.feature` requires the tier's scenario-maturity floor (D020):
@@ -115,8 +119,11 @@ separate review path:
 
 - `review_delivery` is deterministic: it checks traceability (AC → scenario →
   wave → backlog → LOOP), claim existence (paths, scripts, endpoints, ADRs),
-  evidence integrity (wave/gate/validation), scope drift, and unfinished
-  markers. It emits findings and a verdict block; it never judges semantics.
+  evidence integrity (wave/gate/validation), scope drift, unfinished
+  markers, and advisory design signals (domain code importing
+  infrastructure, a sync call beside a transaction, an event consumer
+  without dedup). It emits findings and a verdict block; it never judges
+  semantics.
 - `delivery-auditor` is the independent judgment half: it re-verifies every
   finding, opens the cited tests, runs the real test command when possible,
   and fills `AUDIT: PASS|CONCERNS|BLOCK`. It may write only the audit file.
@@ -187,7 +194,8 @@ or waived.
   hypothesis, and an owner/date. It also records an outcome hypothesis and a
   signal without inventing baselines. `DOMAIN.md` (D019) records the domain
   contract at the same checkpoint: tier, ubiquitous language, bounded
-  contexts, aggregates/invariants and integration style; `SPEC.md`'s
+  contexts, aggregates/invariants and a named integration style (D021);
+  `SPEC.md`'s
   `## Experience` records the user journey, edge states, UX bar, UI pattern
   and navigation surface with the rationale its tier requires (or a reasoned
   `N/A`). G2/G3 block planning until both are filled. D020 adds G4:

@@ -54,8 +54,10 @@ Run and read:
      --adr=<path> --paths="<paths>" --focus="<lens>" --write
    ```
    (or `--spec_dir=<feature>` / `--decision="<text>"`). The brief contains:
-   record completeness and readiness, heuristic code signals, design moves,
-   lens questions, a scorecard, and a verdict block. Read it before reviewing
+   record completeness and readiness, heuristic code signals, design moves
+   (cross-type async/event moves and a framing check for high-impact
+   decisions), lens questions, a scorecard, and a verdict block. Read it
+   before reviewing
    — it tells you what is missing and what to inspect.
 
 3. **Delegate the judgment.** Hand the repo, source, brief, and `--focus` to

@@ -128,7 +128,10 @@ FILLED_DOMAIN = """# Domain model: Demo
 
 ## Integration style
 
-- Synchronous calls; order state strongly consistent
+- Style: sync request/response
+- Consistency: strong — order state commits with the payment record
+- Delivery: n/a — synchronous call, no broker
+- Why: the checkout path must reject immediately on payment failure
 
 ## External translations
 
@@ -154,6 +157,51 @@ def test_domain_status_needs_tier_and_filled_sections():
     )
     ok, problems = domain_status(broken)
     assert not ok and any("Domain model" in p for p in problems)
+
+
+def test_domain_status_requires_named_integration_style():
+    missing = FILLED_DOMAIN.replace("- Style: sync request/response\n", "")
+    ok, problems = domain_status(missing)
+    assert not ok and any("Integration style" in p for p in problems)
+
+    bogus = FILLED_DOMAIN.replace("- Style: sync request/response", "- Style: gRPC")
+    ok, problems = domain_status(bogus)
+    assert not ok and any("must name" in p for p in problems)
+
+    no_consistency = FILLED_DOMAIN.replace(
+        "- Consistency: strong — order state commits with the payment record\n", ""
+    )
+    ok, problems = domain_status(no_consistency)
+    assert not ok and any("Consistency" in p for p in problems)
+
+
+def test_async_integration_style_needs_delivery_guarantee():
+    async_style = FILLED_DOMAIN.replace(
+        "- Style: sync request/response", "- Style: async events"
+    ).replace("- Delivery: n/a — synchronous call, no broker\n", "")
+    ok, problems = domain_status(async_style)
+    assert not ok and any("Delivery" in p for p in problems)
+
+    complete = async_style.replace(
+        "- Consistency: strong — order state commits with the payment record",
+        "- Consistency: eventual — read model catches up within 2s\n"
+        "- Delivery: at-least-once with dedup on order_id",
+    )
+    ok, problems = domain_status(complete)
+    assert ok and problems == []
+
+
+def test_none_integration_style_needs_a_reason():
+    none_style = FILLED_DOMAIN.replace(
+        "- Style: sync request/response", "- Style: none"
+    )
+    ok, problems = domain_status(none_style)
+    assert not ok and any("needs a reason" in p for p in problems)
+
+    ok, problems = domain_status(none_style.replace(
+        "- Style: none", "- Style: none — single-process CLI, no integration"
+    ))
+    assert ok and problems == []
 
 
 def test_experience_status_needs_fields_or_reasoned_na():

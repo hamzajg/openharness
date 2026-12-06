@@ -69,6 +69,9 @@ If the source is missing, ask. Do not invent a decision.
    - Always include the simplest option: often "do less" or "do nothing".
    - Always include a smaller reversible step: a module before a service,
      a flag before a rewrite, one aggregate before a new store.
+   - For high-impact decisions (architecture, data, persistence, api), include
+     the async/event alternative explicitly and say what consistency it trades
+     away, even when the decision never mentions events (D021).
    - No strawmen. Defend each alternative you list.
 
 4. **Build the tradeoff matrix.**
@@ -84,8 +87,9 @@ If the source is missing, ask. Do not invent a decision.
      events vs commands, anti-corruption layer, anemic vs behavioral
      model.
    - **Architecture and boundaries:** dependency direction,
-     ports/adapters, smallest isolating boundary, failure modes, data
-     ownership, migration and rollback.
+     ports/adapters, smallest isolating boundary, temporal coupling (sync
+     call vs event/outbox), failure modes, data ownership, migration and
+     rollback.
    - **Testable design:** seams for time, IO, and randomness; unit vs
      integration vs contract tests; scenario-to-test traceability;
      determinism; the production failure signal.
